@@ -21,8 +21,4 @@ const Output column_generation_heuristic_limited_discrepancy_search(
         const Instance& instance,
         const ColumnGenerationParameters& parameters = {});
 
-const Output column_generation_heuristic_heuristic_tree_search(
-        const Instance& instance,
-        const ColumnGenerationParameters& parameters = {});
-
 }

@@ -5,7 +5,6 @@
 #include "columngenerationsolver/algorithms/column_generation.hpp"
 #include "columngenerationsolver/algorithms/greedy.hpp"
 #include "columngenerationsolver/algorithms/limited_discrepancy_search.hpp"
-#include "columngenerationsolver/algorithms/heuristic_tree_search.hpp"
 
 #include "stablesolver/stable/instance_builder.hpp"
 #include "stablesolver/stable/algorithms/local_search.hpp"
@@ -54,11 +53,15 @@ public:
         coloring2mwis_(instance.graph().number_of_vertices())
     {  }
 
-    virtual std::vector<std::shared_ptr<const Column>> initialize_pricing(
-            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns);
-
     virtual columngenerationsolver::PricingSolver::PricingOutput solve_pricing(
-            const std::vector<Value>& duals);
+            bool solve_feasibility,
+            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns,
+            const std::vector<std::shared_ptr<const columngenerationsolver::BranchingDecision>>& branching_decisions,
+            const std::unordered_set<std::shared_ptr<const Column>>& tabu,
+            const std::vector<Value>& duals,
+            const std::vector<std::pair<std::shared_ptr<const columngenerationsolver::Cut>, Value>>& cut_duals,
+            PricingType pricing_type,
+            Value overcost_goal);
 
 private:
 
@@ -118,8 +121,15 @@ Solution columns2solution(
     return solution;
 }
 
-std::vector<std::shared_ptr<const Column>> PricingSolver::initialize_pricing(
-            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns)
+columngenerationsolver::PricingSolver::PricingOutput PricingSolver::solve_pricing(
+            bool solve_feasibility,
+            const std::vector<std::pair<std::shared_ptr<const Column>, Value>>& fixed_columns,
+            const std::vector<std::shared_ptr<const columngenerationsolver::BranchingDecision>>&,
+            const std::unordered_set<std::shared_ptr<const Column>>&,
+            const std::vector<Value>& duals,
+            const std::vector<std::pair<std::shared_ptr<const columngenerationsolver::Cut>, Value>>&,
+            PricingType,
+            Value)
 {
     std::fill(fixed_vertices_.begin(), fixed_vertices_.end(), -1);
     for (auto p: fixed_columns) {
@@ -133,12 +143,7 @@ std::vector<std::shared_ptr<const Column>> PricingSolver::initialize_pricing(
             fixed_vertices_[element.row] = 1;
         }
     }
-    return {};
-}
 
-columngenerationsolver::PricingSolver::PricingOutput PricingSolver::solve_pricing(
-            const std::vector<Value>& duals)
-{
     PricingOutput output;
     Value reduced_cost_bound = 0.0;
 
@@ -207,7 +212,7 @@ columngenerationsolver::PricingSolver::PricingOutput PricingSolver::solve_pricin
     column.objective_coefficient = 1;
 
     output.columns.push_back(std::shared_ptr<const columngenerationsolver::Column>(new columngenerationsolver::Column(column)));
-    output.overcost = instance_.graph().highest_degree() * std::min(0.0, columngenerationsolver::compute_reduced_cost(*output.columns.front(), duals));
+    output.overcost = instance_.graph().highest_degree() * std::min(0.0, compute_reduced_cost(solve_feasibility, *output.columns.front(), duals));
     return output;
 }
 
@@ -263,7 +268,7 @@ const Output coloringsolver::column_generation_heuristic_limited_discrepancy_sea
     columngenerationsolver::LimitedDiscrepancySearchParameters cgslds_parameters;
     cgslds_parameters.verbosity_level = 1;
     cgslds_parameters.timer = parameters.timer;
-    cgslds_parameters.internal_diving = 1;
+    cgslds_parameters.internal_diving = columngenerationsolver::Activation::Initial;
     cgslds_parameters.column_generation_parameters.solver_name
         = parameters.linear_programming_solver;
     cgslds_parameters.new_solution_callback = [&instance, &algorithm_formatter](
@@ -289,43 +294,6 @@ const Output coloringsolver::column_generation_heuristic_limited_discrepancy_sea
     cgslds_parameters.column_generation_parameters.automatic_directional_smoothing = false;
 
     auto output_limiteddiscrepancysearch = columngenerationsolver::limited_discrepancy_search(model, cgslds_parameters);
-
-    algorithm_formatter.end();
-    return output;
-}
-
-const Output coloringsolver::column_generation_heuristic_heuristic_tree_search(
-        const Instance& instance,
-        const ColumnGenerationParameters& parameters)
-{
-    Output output(instance);
-    AlgorithmFormatter algorithm_formatter(parameters, output);
-    algorithm_formatter.start("Column generation heuristic - Heuristic tree search");
-    algorithm_formatter.print_header();
-
-    columngenerationsolver::Model model = get_model(instance);
-    columngenerationsolver::HeuristicTreeSearchParameters cgshts_parameters;
-    cgshts_parameters.column_generation_parameters.solver_name
-        = parameters.linear_programming_solver;
-    cgshts_parameters.new_solution_callback = [&instance, &algorithm_formatter](
-                const columngenerationsolver::Output& cgs_output)
-        {
-            const columngenerationsolver::HeuristicTreeSearchOutput& cgshts_output
-                = static_cast<const columngenerationsolver::HeuristicTreeSearchOutput&>(cgs_output);
-            if (cgshts_output.solution.feasible()) {
-                std::stringstream ss;
-                ss << "it " << cgshts_output.maximum_number_of_iterations;
-                algorithm_formatter.update_solution(
-                        columns2solution(instance, cgshts_output.solution.columns()),
-                        ss.str());
-            }
-        };
-    cgshts_parameters.column_generation_parameters.static_wentges_smoothing_parameter = 0.0;
-    cgshts_parameters.column_generation_parameters.static_directional_smoothing_parameter = 0.0;
-    cgshts_parameters.column_generation_parameters.self_adjusting_wentges_smoothing = false;
-    cgshts_parameters.column_generation_parameters.automatic_directional_smoothing = false;
-
-    auto output_heuristictreesearch = columngenerationsolver::heuristic_tree_search(model, cgshts_parameters);
 
     algorithm_formatter.end();
     return output;

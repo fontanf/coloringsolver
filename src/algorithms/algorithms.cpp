@@ -162,10 +162,6 @@ Output coloringsolver::run(
         auto parameters = read_column_generation_args(algorithm_argv);
         parameters.info = info;
         return column_generation_heuristic_limited_discrepancy_search(instance, parameters);
-    } else if (algorithm_args[0] == "column-generation-heuristic-heuristic-tree-search") {
-        auto parameters = read_column_generation_args(algorithm_argv);
-        parameters.info = info;
-        return column_generation_heuristic_heuristic_tree_search(instance, parameters);
 
     } else {
         throw std::invalid_argument(

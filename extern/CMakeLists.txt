@@ -46,10 +46,13 @@ endif()
 if(COLORINGSOLVER_USE_XPRESS)
     set(MATHOPTSOLVERSCMAKE_USE_XPRESS ON)
 endif()
+if(COLORINGSOLVER_USE_KNITRO)
+    set(MATHOPTSOLVERSCMAKE_USE_KNITRO ON)
+endif()
 FetchContent_Declare(
     mathoptsolverscmake
     GIT_REPOSITORY https://github.com/fontanf/mathoptsolverscmake.git
-    GIT_TAG 9dfd26a4cb4c58cb30045af22bda667b303887c3
+    GIT_TAG 70f93928c176a87f715744965c9d61843d3e9fcc
     #SOURCE_DIR "${PROJECT_SOURCE_DIR}/../mathoptsolverscmake/"
     EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(mathoptsolverscmake)
@@ -86,10 +89,13 @@ endif()
 if(COLORINGSOLVER_USE_XPRESS)
     set(COLUMNGENERATIONSOLVER_USE_XPRESS ON)
 endif()
+if(COLORINGSOLVER_USE_KNITRO)
+    set(COLUMNGENERATIONSOLVER_USE_KNITRO ON)
+endif()
 FetchContent_Declare(
     columngenerationsolver
     GIT_REPOSITORY https://github.com/fontanf/columngenerationsolver.git
-    GIT_TAG 556971624c92c23c961371ce5721ff9eb920a874
+    GIT_TAG f24f2556e6d757e472303675bb1c70ccf0991afc
     #SOURCE_DIR "${PROJECT_SOURCE_DIR}/../columngenerationsolver/"
     EXCLUDE_FROM_ALL)
 FetchContent_MakeAvailable(columngenerationsolver)
