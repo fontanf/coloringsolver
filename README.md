@@ -25,8 +25,9 @@ A solver for the graph coloring problem.
   * Penalize uncolored vertices `-a "local-search-row-weighting-2 --iterations 100000 --iterations-without-improvement 10000"`
 
 * Column generation heuristics implemented with [fontanf/columngenerationsolver](https://github.com/fontanf/columngenerationsolver):
-  * Greedy `column-generation-heuristic-greedy`
-  * Limited discrepancy search `column-generation-heuristic-limited-discrepancy-search`
+  * Greedy `-a column-generation-greedy`
+  * Limited discrepancy search `-a column-generation-limited-discrepancy-search`
+  * The linear programming solver is selected with `--linear-programming-solver clp|highs|xpress|knitro`; the corresponding solver must be enabled at build time with `-DCOLORINGSOLVER_USE_CLP=ON`, `-DCOLORINGSOLVER_USE_HIGHS=ON`, `-DCOLORINGSOLVER_USE_XPRESS=ON` or `-DCOLORINGSOLVER_USE_KNITRO=ON` (Knitro requires the `KNITRODIR` environment variable)
 
 ## Usage (command line)
 

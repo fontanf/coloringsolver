@@ -11,6 +11,7 @@ option(COLORINGSOLVER_USE_CLP "Use Clp" OFF)
 option(COLORINGSOLVER_USE_CBC "Use Cbc" OFF)
 option(COLORINGSOLVER_USE_HIGHS "Use HiGHS" OFF)
 option(COLORINGSOLVER_USE_XPRESS "Use FICO Xpress" OFF)
+option(COLORINGSOLVER_USE_KNITRO "Use Artelys Knitro (column generation linear programming solver)" OFF)
 
 # Avoid FetchContent warning.
 cmake_policy(SET CMP0135 NEW)

@@ -357,6 +357,14 @@ Output coloringsolver::milp_assignment(
         mathoptsolverscmake::set_time_limit(highs, parameters.timer.remaining_time());
         mathoptsolverscmake::set_log_file(highs, "highs.log");
         mathoptsolverscmake::load(highs, milp_model.model);
+        // Without the symmetry-breaking constraints, the model relies on the
+        // symmetry detection of HiGHS, which finds that the colors are
+        // interchangeable (an orbitope). Since HiGHS 1.16.0, presolve
+        // transforms the model so that this symmetry is no longer detected,
+        // and some small instances take minutes instead of a fraction of a
+        // second (https://github.com/ERGO-Code/HiGHS/issues/3847).
+        if (!parameters.break_symmetries)
+            highs.setOptionValue("presolve", "off");
         highs.setCallback([
                 &instance,
                 &parameters,
